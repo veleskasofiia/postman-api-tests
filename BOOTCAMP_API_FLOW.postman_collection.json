@@ -1,0 +1,446 @@
+{
+  "info": {
+    "_postman_id": "4cb49c12-4148-45e1-9beb-cab15a555f7a",
+    "name": "BOOTCAMP_API_FLOW",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "51940138",
+    "_collection_link": "https://go.postman.co/collection/51940138-4cb49c12-4148-45e1-9beb-cab15a555f7a?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "01_User_creation",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 201\", function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "",
+              "var jsonData = pm.response.json();",
+              "",
+              "pm.test(\"Role is user\", function () {",
+              "    pm.expect(jsonData.data.role).to.eql(\"user\");",
+              "});",
+              "",
+              "",
+              "pm.test(\"API key exist\", function () {",
+              "    pm.expect(jsonData.data).to.have.property(\"apiKey\");",
+              "});",
+              "",
+              "pm.collectionVariables.set(\"api_Key\",pm.response.json().data.apiKey);",
+              "",
+              "",
+              ""
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"name\": \"{{$randomFullName}}\",\n    \"email\": \"{{$randomEmail}}\",\n    \"password\": \"{{$randomPassword}}\"\n\n}\n",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/user/create",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "user",
+            "create"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "02_Initial_bank_account_details",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "var jsonData = pm.response.json();",
+              "",
+              "pm.test(\"Accounts balance\", function () {",
+              "    pm.expect(jsonData.data.bankAccounts[0].balance).to.eql(100000);",
+              "});",
+              "",
+              "pm.collectionVariables.set(\"initialAccNr\",pm.response.json().data.bankAccounts[0].number);",
+              "pm.collectionVariables.set(\"initialAccId\",pm.response.json().data.bankAccounts[0].id);",
+              "",
+              "",
+              "",
+              "",
+              ""
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/bank-account",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "bank-account"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "03_New_account",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 201\", function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "",
+              "var jsonData = pm.response.json();",
+              "",
+              "pm.test(\"New Account\", function () {",
+              "    pm.expect(jsonData.data.bankAccount.balance).to.eql(0);",
+              "});",
+              "",
+              "pm.test(\"Succsess True\", function () {",
+              "    pm.expect(jsonData.success).to.eql(true);",
+              "});",
+              "",
+              "pm.collectionVariables.set(\"newAccNr\",pm.response.json().data.bankAccount.number);",
+              "",
+              "pm.collectionVariables.set(\"newAccId\",pm.response.json().data.bankAccount.id);",
+              "",
+              ""
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"currency\": \"CZECHITOKEN\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/bank-account/create",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "bank-account",
+            "create"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "04_Rename_account",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "var jsonData = pm.response.json();",
+              "",
+              "pm.test(\"Succsess True\", function () {",
+              "    pm.expect(jsonData.success).to.eql(true);",
+              "});",
+              "",
+              ""
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"My Savings Account\"\n}\n",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/bank-account/{{newAccId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "bank-account",
+            "{{newAccId}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "05_Create_transaction",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 201\", function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "",
+              "var jsonData = pm.response.json();",
+              "",
+              "",
+              "pm.test(\"Successful POST request\", function () {",
+              "    pm.expect(jsonData.success).to.eql(true);",
+              "});",
+              ""
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"amount\": 100,\n  \"fromBankNumber\": \"{{initialAccNr}}\",\n  \"toBankNumber\": \"{{newAccNr}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/transactions/create",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "transactions",
+            "create"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "06_Verify_balance",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "var jsonData = pm.response.json();",
+              "",
+              "",
+              "pm.test(\"Accounts balance\", function () {",
+              "    pm.expect(jsonData.data.bankAccount.balance).to.eql(100);",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableBodyPruning": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/bank-account/{{newAccId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "bank-account",
+            "{{newAccId}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "06_Verify_balance_NewAccNr",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "var jsonData = pm.response.json();",
+              "",
+              "",
+              "pm.test(\"Accounts balance\", function () {",
+              "    pm.expect(jsonData.data.bankAccount.balance).to.eql(100);",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableBodyPruning": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/bank-account/{{newAccId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "bank-account",
+            "{{newAccId}}"
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "auth": {
+    "type": "apikey",
+    "apikey": [
+      {
+        "key": "value",
+        "value": "{{api_Key}}",
+        "type": "string"
+      },
+      {
+        "key": "key",
+        "value": "X-API-KEY",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://da.czechibank.ostrava.digital/api/v1"
+    },
+    {
+      "key": "api_Key",
+      "value": "qywhxJHksKlaDmSGOAtKltghQDcDzYCQDEiOqUQPFKMmioZisxNnQOBLHCkjoEYV"
+    },
+    {
+      "key": "initialAccNr",
+      "value": "728965655147/5555"
+    },
+    {
+      "key": "newAccNr",
+      "value": "207673866097/5555"
+    },
+    {
+      "key": "newAccId",
+      "value": "cmofk1foz042sl3mektqvtftl"
+    },
+    {
+      "key": "NewAccName",
+      "value": "My Savings Account"
+    },
+    {
+      "key": "initialAccId",
+      "value": "cmoent3sm041yl3mel7k8rx63"
+    }
+  ]
+}
